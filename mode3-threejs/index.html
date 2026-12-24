@@ -7,7 +7,7 @@
 <style>
   :root {
     color-scheme: dark;
-    --ui-bg: rgba(7, 18, 34, 0.72);
+    --ui-bg: rgba(7, 18, 34, 0.86);
     --ui-border: rgba(110, 232, 255, 0.45);
     --ui-text: #dafaff;
     --ui-accent: #5cf2ff;
@@ -74,7 +74,6 @@
   .badge {
     padding: 5px 8px; border-radius: 6px;
     background: var(--ui-bg); border: 1px solid var(--ui-border);
-    backdrop-filter: blur(4px);
     font: 700 9px/1.35 ui-monospace, monospace; letter-spacing: 0.08em;
     color: var(--ui-text); text-shadow: 0 1px 2px #0008;
   }
@@ -84,13 +83,13 @@
 
   /* Subtitle slot */
   #subtitle-wrap {
-    position: absolute; z-index: 7; left: 5.5%; right: 14.8%; bottom: 23.5%;
+    position: absolute; z-index: 7; left: 5.5%; right: 14.8%; bottom: 21.2%;
     display: flex; justify-content: center; pointer-events: none;
   }
   #subtitle {
-    display: none; max-width: 100%; padding: 6px 12px; border-radius: 8px;
-    background: rgba(5, 12, 24, 0.78); border: 1px solid rgba(255, 255, 255, 0.16);
-    color: #fff; font-size: 13px; font-weight: 700; line-height: 1.3; text-align: center;
+    display: none; max-width: 100%; padding: 4px 10px; border-radius: 7px;
+    background: rgba(5, 12, 24, 0.86); border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #fff; font-size: 11.5px; font-weight: 700; line-height: 1.25; text-align: center;
     text-shadow: 0 1px 4px #000;
   }
   #subtitle.show { display: block; }
@@ -109,7 +108,6 @@
     border: 1px solid var(--ui-border);
     background: var(--ui-bg); color: var(--ui-text);
     font: 700 9px/1 ui-monospace, monospace; letter-spacing: 0.06em;
-    backdrop-filter: blur(4px);
     transition: transform 0.08s ease, background 0.15s ease;
   }
   .ctrl-btn:active { transform: scale(0.95); }

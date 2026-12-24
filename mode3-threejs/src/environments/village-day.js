@@ -195,13 +195,14 @@ function drawNearVillage(seed) {
       ctx.fillRect(ox + 6, h - bh - 12, bw - 12, 18);
     });
   }
-  for (let lx = 120; lx < w; lx += 340) {
+  for (let lx = 140; lx < w; lx += 512) {
     drawWrapped(ctx, lx, w, (ox) => {
-      ctx.fillStyle = '#4a4e54';
-      ctx.fillRect(ox, h - 220, 10, 220);
-      ctx.fillRect(ox - 16, h - 220, 32, 10);
+      ctx.fillStyle = '#5a564c';
+      ctx.fillRect(ox - 4, h - 98, 8, 98);
+      ctx.fillStyle = '#3f3d37';
+      ctx.fillRect(ox - 12, h - 104, 24, 8);
       ctx.fillStyle = '#ffe594';
-      ctx.fillRect(ox - 14, h - 210, 18, 10);
+      ctx.fillRect(ox - 8, h - 96, 16, 10);
     });
   }
 

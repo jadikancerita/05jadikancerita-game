@@ -3,21 +3,21 @@ import * as THREE from 'three';
 const PRESETS = {
   wide: {
     position: [0, 5.2, 19.6],
-    lookAt: [0, 2.0, 0.6],
+    lookAt: [0, 1.30, 0.6],
     fov: 39,
     swayX: 0.08,
     swaySpeed: 0.18,
   },
   medium: {
     position: [-0.25, 4.2, 16.0],
-    lookAt: [0, 1.75, 1.2],
+    lookAt: [0, 1.10, 1.2],
     fov: 38,
     swayX: 0.05,
     swaySpeed: 0.22,
   },
   closeup: {
     position: [-0.35, 3.6, 12.6],
-    lookAt: [0, 1.55, 1.8],
+    lookAt: [0, 1.00, 1.8],
     fov: 37,
     swayX: 0.03,
     swaySpeed: 0.28,

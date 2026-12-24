@@ -78,6 +78,8 @@ try {
     assetCache,
     hud,
     getQuality: () => engine.getQuality(),
+    getPaused: () => engine.isPaused(),
+    onForceRender: () => engine.renderOnce(),
   });
 
   runner.load(EPISODE_001);

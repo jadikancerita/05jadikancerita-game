@@ -4,7 +4,7 @@ export const QUALITY_PRESETS = {
   balanced: {
     id: 'balanced',
     label: 'QLT: BAL',
-    maxPixelRatio: 1.5,
+    maxPixelRatio: 1.25,
     shadows: true,
     shadowMapSize: 512,
     propLights: true,
@@ -28,6 +28,7 @@ export function createEngine(container, frameEl, initialQuality = 'balanced') {
   let lastTime = performance.now();
   let onTick = () => {};
   let onResizeExtra = () => {};
+  let activeCamera = null;
 
   const renderer = new THREE.WebGLRenderer({
     antialias: true,
@@ -38,7 +39,7 @@ export function createEngine(container, frameEl, initialQuality = 'balanced') {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.16;
   renderer.shadowMap.enabled = quality.shadows;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, quality.maxPixelRatio));
   renderer.setSize(frameEl.clientWidth || 540, frameEl.clientHeight || 960, false);
 
@@ -55,12 +56,13 @@ export function createEngine(container, frameEl, initialQuality = 'balanced') {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, quality.maxPixelRatio));
     renderer.setSize(w, h, false);
     onResizeExtra(w, h);
+    if (paused && !contextLost && activeCamera) renderer.render(scene, activeCamera);
   }
 
   function applyQuality(presetId) {
     quality = QUALITY_PRESETS[presetId] || QUALITY_PRESETS.balanced;
     renderer.shadowMap.enabled = quality.shadows;
-    renderer.shadowMap.needsUpdate = true;
+    renderer.shadowMap.needsUpdate = quality.shadows;
     resize();
     return quality;
   }
@@ -86,8 +88,6 @@ export function createEngine(container, frameEl, initialQuality = 'balanced') {
   renderer.domElement.addEventListener('webglcontextrestored', handleContextRestored, false);
   window.addEventListener('resize', resize, { passive: true });
   document.addEventListener('visibilitychange', handleVisibilityChange);
-
-  let activeCamera = null;
 
   function loop(now) {
     rafId = requestAnimationFrame(loop);

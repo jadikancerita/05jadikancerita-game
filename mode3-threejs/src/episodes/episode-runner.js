@@ -14,6 +14,8 @@ export function createEpisodeRunner(deps) {
     assetCache,
     hud,
     getQuality,
+    getPaused,
+    onForceRender,
   } = deps;
 
   let episode = null;
@@ -113,14 +115,18 @@ export function createEpisodeRunner(deps) {
     const sc = getActiveScene();
     // Ambil prop yang cocok untuk background tersebut dari episode
     const matchingScene = episode?.scenes.find((s) => s.backgroundId === bgId) || sc;
-    fadeTimer = 0.2;
-    fadePendingBg = () => {
+    const doBg = () => {
       parallaxEngine.mount(bgId, getQuality());
       mountProps(matchingScene?.props || []);
       hud.setStatus(`MANUAL • ${bgId}`);
       hud.setSubtitle(matchingScene?.subtitle || '');
     };
-    hud.setFadeOpacity(1);
+    if (getPaused?.()) {
+      fadeTimer = 0; fadePendingBg = null;
+      doBg(); hud.setFadeOpacity(0); onForceRender?.();
+    } else {
+      fadeTimer = 0.2; fadePendingBg = doBg; hud.setFadeOpacity(1);
+    }
     hud.syncButtons({
       autoMode,
       bgId: manualBg,
@@ -132,6 +138,7 @@ export function createEpisodeRunner(deps) {
     autoMode = false;
     manualAnim = animId;
     poseBlender.setAnimation(animId);
+    if (getPaused?.()) onForceRender?.();
     hud.syncButtons({
       autoMode,
       bgId: parallaxEngine.getCurrentId(),
@@ -144,8 +151,12 @@ export function createEpisodeRunner(deps) {
     if (!bgId) return;
     parallaxEngine.unmount();
     parallaxEngine.mount(bgId, getQuality());
-    const sc = episode?.scenes.find((s) => s.backgroundId === bgId) || getActiveScene();
+    const active = getActiveScene();
+    const sc = (active && active.backgroundId === bgId)
+      ? active
+      : (episode?.scenes.find((s) => s.backgroundId === bgId) || active);
     mountProps(sc?.props || []);
+    if (getPaused?.()) onForceRender?.();
   }
 
   function update(dt, wallTimeSec) {

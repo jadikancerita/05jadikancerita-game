@@ -54,15 +54,15 @@ export function createCharacter(config, cache) {
   torso.position.set(0, proportions.torsoOffsetY, 0);
   hips.add(torso);
 
-  cache.cube(torso, 0.91, 1.03, 0.58, mats.shirt, 0, -0.05, 0);
-  cache.cube(torso, 0.42, 0.12, 0.60, mats.shirtLight, 0, 0.48, 0.015);
-  cache.cube(torso, 0.22, 0.18, 0.60, mats.collarDark, 0, 0.34, 0.012);
-  // Detail saku baju netral (lepas dari warna tema neon kota)
-  cache.cube(torso, 0.17, 0.13, 0.025, mats.shirtPocket, -0.20, 0.04, 0.305, false);
-  cache.cube(torso, 0.17, 0.13, 0.025, mats.shirtPocket, 0.20, 0.04, 0.305, false);
-  cache.cube(torso, 0.22, 0.20, 0.03, mats.shirtLight, -0.32, 0.29, 0.30, false);
-  // Ujung bawah kaus
-  cache.cube(torso, 0.94, 0.12, 0.61, mats.shirt, 0, -0.57, 0);
+  cache.mergeColoredBoxes(torso, [
+    { w: 0.91, h: 1.03, d: 0.58, mat: mats.shirt, y: -0.05 },
+    { w: 0.42, h: 0.12, d: 0.60, mat: mats.shirtLight, y: 0.48, z: 0.015 },
+    { w: 0.22, h: 0.18, d: 0.60, mat: mats.collarDark, y: 0.34, z: 0.012 },
+    { w: 0.17, h: 0.13, d: 0.025, mat: mats.shirtPocket, x: -0.20, y: 0.04, z: 0.305 },
+    { w: 0.17, h: 0.13, d: 0.025, mat: mats.shirtPocket, x: 0.20, y: 0.04, z: 0.305 },
+    { w: 0.22, h: 0.20, d: 0.03, mat: mats.shirtLight, x: -0.32, y: 0.29, z: 0.30 },
+    { w: 0.94, h: 0.12, d: 0.61, mat: mats.shirt, y: -0.57 },
+  ], { roughness: 0.85, metalness: 0.05 });
 
   // Neck & Head
   const neck = new THREE.Group();
@@ -75,14 +75,7 @@ export function createCharacter(config, cache) {
   head.position.set(0, proportions.headOffsetY, 0);
   neck.add(head);
 
-  cache.cube(head, 0.97, 0.91, 0.82, mats.skinLight, 0, 0.08, 0);
-  // Rambut: atas, samping kiri/kanan, jambang depan, dan panel belakang
-  cache.cube(head, 0.99, 0.25, 0.84, mats.hair, 0, 0.45, -0.025);
-  cache.cube(head, 0.13, 0.48, 0.75, mats.hair, -0.48, 0.03, -0.015);
-  cache.cube(head, 0.13, 0.48, 0.75, mats.hair, 0.48, 0.03, -0.015);
-  cache.cube(head, 0.16, 0.27, 0.12, mats.hair, -0.41, -0.34, 0.34);
-  cache.cube(head, 0.16, 0.27, 0.12, mats.hair, 0.41, -0.34, 0.34);
-  cache.cube(head, 0.97, 0.56, 0.11, mats.hair, 0, 0.12, -0.39);
+  // Kepala, rambut, dan peci digabung di bawah (1 draw call)
 
   // Node wajah bernama agar ekspresi tidak mengubah mesh kepala
   const faceGroup = new THREE.Group();
@@ -98,12 +91,20 @@ export function createCharacter(config, cache) {
   const nose = cache.cube(faceGroup, 0.11, 0.14, 0.13, mats.skin, 0, -0.10, 0.45, false, false);
   const mouth = cache.cube(faceGroup, 0.17, 0.035, 0.035, mats.eyeDark, 0, -0.28, 0.431, false, false);
 
-  // Peci putih bertingkat khas Master Character v1
-  cache.cube(head, 1.12, 0.18, 0.94, mats.peci, 0, 0.58, -0.015);
-  cache.cube(head, 1.01, 0.16, 0.87, mats.peciAlt, 0, 0.73, -0.02);
-  cache.cube(head, 0.83, 0.11, 0.72, mats.peci, 0, 0.855, -0.03);
-  cache.cube(head, 0.48, 0.06, 0.46, mats.peciAlt, 0, 0.94, -0.035);
-  cache.cube(head, 0.68, 0.05, 0.08, mats.peci, 0, 0.59, 0.46);
+  cache.mergeColoredBoxes(head, [
+    { w: 0.97, h: 0.91, d: 0.82, mat: mats.skinLight, y: 0.08 },
+    { w: 0.99, h: 0.25, d: 0.84, mat: mats.hair, y: 0.45, z: -0.025 },
+    { w: 0.13, h: 0.48, d: 0.75, mat: mats.hair, x: -0.48, y: 0.03, z: -0.015 },
+    { w: 0.13, h: 0.48, d: 0.75, mat: mats.hair, x: 0.48, y: 0.03, z: -0.015 },
+    { w: 0.16, h: 0.27, d: 0.12, mat: mats.hair, x: -0.41, y: -0.34, z: 0.34 },
+    { w: 0.16, h: 0.27, d: 0.12, mat: mats.hair, x: 0.41, y: -0.34, z: 0.34 },
+    { w: 0.97, h: 0.56, d: 0.11, mat: mats.hair, y: 0.12, z: -0.39 },
+    { w: 1.12, h: 0.18, d: 0.94, mat: mats.peci, y: 0.58, z: -0.015 },
+    { w: 1.01, h: 0.16, d: 0.87, mat: mats.peciAlt, y: 0.73, z: -0.02 },
+    { w: 0.83, h: 0.11, d: 0.72, mat: mats.peci, y: 0.855, z: -0.03 },
+    { w: 0.48, h: 0.06, d: 0.46, mat: mats.peciAlt, y: 0.94, z: -0.035 },
+    { w: 0.68, h: 0.05, d: 0.08, mat: mats.peci, y: 0.59, z: 0.46 },
+  ], { roughness: 0.80, metalness: 0.03 });
 
   function buildArm(side) {
     const tag = side < 0 ? 'L' : 'R';
@@ -161,11 +162,13 @@ export function createCharacter(config, cache) {
     foot.name = `foot${tag}`;
     foot.position.set(0, -0.51, 0.015);
     lowerLeg.add(foot);
-    cache.cube(foot, 0.39, 0.09, 0.58, mats.sole, 0, -0.035, 0.14);
-    cache.cube(foot, 0.31, 0.045, 0.48, mats.strap, 0, 0.035, 0.16);
-    cache.cube(foot, 0.075, 0.09, 0.22, mats.skinLight, 0, 0.085, 0.29);
-    cache.cube(foot, 0.045, 0.07, 0.25, mats.strap, -0.12, 0.075, 0.18);
-    cache.cube(foot, 0.045, 0.07, 0.25, mats.strap, 0.12, 0.075, 0.18);
+    cache.mergeColoredBoxes(foot, [
+      { w: 0.39, h: 0.09, d: 0.58, mat: mats.sole, y: -0.035, z: 0.14 },
+      { w: 0.31, h: 0.045, d: 0.48, mat: mats.strap, y: 0.035, z: 0.16 },
+      { w: 0.075, h: 0.09, d: 0.22, mat: mats.skinLight, y: 0.085, z: 0.29 },
+      { w: 0.045, h: 0.07, d: 0.25, mat: mats.strap, x: -0.12, y: 0.075, z: 0.18 },
+      { w: 0.045, h: 0.07, d: 0.25, mat: mats.strap, x: 0.12, y: 0.075, z: 0.18 },
+    ], { roughness: 0.86, metalness: 0.02 });
 
     return { hip, upperLeg, knee, lowerLeg, foot };
   }

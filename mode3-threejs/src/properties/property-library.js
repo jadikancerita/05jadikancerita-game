@@ -13,9 +13,11 @@ function createTerminal404(opts, cache, quality) {
   const screenBgMat = cache.getBasicMaterial(0x170e20);
   const redMat = cache.getStandardMaterial(0xff465f, 0.35, 0.12, { emissive: 0xdd173b, emissiveIntensity: 1.8 });
 
-  cache.cube(group, 0.98, 2.10, 0.48, bodyMat, 0, 1.05, 0);
-  cache.cube(group, 0.88, 1.94, 0.08, frameMat, 0, 1.05, 0.275);
-  cache.cube(group, 0.78, 1.22, 0.035, screenBgMat, 0, 1.23, 0.33, false, false);
+  cache.mergeColoredBoxes(group, [
+    { w: 0.98, h: 2.10, d: 0.48, mat: bodyMat, y: 1.05 },
+    { w: 0.88, h: 1.94, d: 0.08, mat: frameMat, y: 1.05, z: 0.275 },
+    { w: 0.78, h: 1.22, d: 0.035, mat: screenBgMat, y: 1.23, z: 0.33 },
+  ], { roughness: 0.62, metalness: 0.32 });
 
   const canvas = document.createElement('canvas');
   canvas.width = 256;
@@ -55,9 +57,10 @@ function createTerminal404(opts, cache, quality) {
   screenFace.position.set(0, 1.23, 0.354);
   group.add(screenFace);
 
-  for (const sx of [-0.39, 0.39]) {
-    cache.cube(group, 0.07, 0.07, 0.035, redMat, sx, 1.93, 0.34, false, false);
-  }
+  cache.mergeColoredBoxes(group, [
+    { w: 0.07, h: 0.07, d: 0.035, mat: redMat, x: -0.39, y: 1.93, z: 0.34 },
+    { w: 0.07, h: 0.07, d: 0.035, mat: redMat, x: 0.39, y: 1.93, z: 0.34 },
+  ], { roughness: 0.35, metalness: 0.12, cast: false, receive: false, extra: { emissive: 0xdd173b, emissiveIntensity: 1.8 } });
 
   const halo = cache.makeGlowSprite('#ff3151', 2.4, quality?.propLights ? 0.28 : 0.22);
   halo.position.set(0, 1.22, 0.45);
@@ -93,10 +96,18 @@ function createBugDrone(_opts, cache, quality) {
   const pinkMat = cache.getStandardMaterial(0xff66bd, 0.36, 0.14, { emissive: 0xe52d91, emissiveIntensity: 1.4 });
   const eyeMat = cache.getBasicMaterial(0xffe1e9);
 
-  cache.cube(body, 0.82, 0.48, 0.64, redMat, 0, 0.46, 0);
-  cache.cube(body, 0.68, 0.18, 0.56, darkRed, 0, 0.73, -0.02);
-  cache.cube(body, 0.19, 0.18, 0.08, eyeMat, -0.22, 0.54, 0.35, false, false);
-  cache.cube(body, 0.19, 0.18, 0.08, eyeMat, 0.22, 0.54, 0.35, false, false);
+  cache.mergeColoredBoxes(body, [
+    { w: 0.82, h: 0.48, d: 0.64, mat: redMat, y: 0.46 },
+    { w: 0.68, h: 0.18, d: 0.56, mat: darkRed, y: 0.73, z: -0.02 },
+    { w: 0.035, h: 0.34, d: 0.035, mat: redMat, x: -0.20, y: 0.96, z: -0.05, rz: 0.28 },
+    { w: 0.035, h: 0.34, d: 0.035, mat: redMat, x: 0.20, y: 0.96, z: -0.05, rz: -0.28 },
+  ], { roughness: 0.42, metalness: 0.12, extra: { emissive: 0x8a0e26, emissiveIntensity: 1.0 } });
+  cache.mergeColoredBoxes(body, [
+    { w: 0.19, h: 0.18, d: 0.08, mat: eyeMat, x: -0.22, y: 0.54, z: 0.35 },
+    { w: 0.19, h: 0.18, d: 0.08, mat: eyeMat, x: 0.22, y: 0.54, z: 0.35 },
+    { w: 0.14, h: 0.11, d: 0.14, mat: pinkMat, x: -0.25, y: 1.13, z: -0.05 },
+    { w: 0.14, h: 0.11, d: 0.14, mat: pinkMat, x: 0.25, y: 1.13, z: -0.05 },
+  ], { basic: true, cast: false, receive: false });
 
   const legs = [];
   for (const side of [-1, 1]) {
@@ -104,13 +115,13 @@ function createBugDrone(_opts, cache, quality) {
       const leg = new THREE.Group();
       leg.position.set(side * 0.34, 0.34, -0.22 + i * 0.22);
       body.add(leg);
-      cache.cube(leg, 0.14, 0.34, 0.14, redMat, side * 0.07, -0.13, 0);
-      cache.cube(leg, 0.12, 0.12, 0.20, footMat, side * 0.12, -0.28, 0.02);
+      cache.mergeColoredBoxes(leg, [
+        { w: 0.14, h: 0.34, d: 0.14, mat: redMat, x: side * 0.07, y: -0.13 },
+        { w: 0.12, h: 0.12, d: 0.20, mat: footMat, x: side * 0.12, y: -0.28, z: 0.02 },
+      ], { roughness: 0.50, metalness: 0.10, extra: { emissive: 0x6b0b1e, emissiveIntensity: 0.9 } });
       legs.push({ leg, phase: i * 1.2 + (side > 0 ? Math.PI : 0) });
     }
-    const ant = cache.cube(body, 0.035, 0.34, 0.035, redMat, side * 0.20, 0.96, -0.05, false, false);
-    ant.rotation.z = side * -0.28;
-    cache.cube(body, 0.14, 0.11, 0.14, pinkMat, side * 0.25, 1.13, -0.05, false, false);
+    // Antena sudah digabung ke mesh body
   }
 
   const halo = cache.makeGlowSprite('#ff234f', 1.75, 0.28);
@@ -153,8 +164,10 @@ function createBulb(_opts, cache, quality) {
   glass.position.y = 0.78;
   group.add(glass);
 
-  cache.cube(group, 0.25, 0.30, 0.25, baseMat, 0, 0.39, 0);
-  cache.cube(group, 0.42, 0.09, 0.34, goldMat, 0, 0.18, 0);
+  cache.mergeColoredBoxes(group, [
+    { w: 0.25, h: 0.30, d: 0.25, mat: baseMat, y: 0.39 },
+    { w: 0.42, h: 0.09, d: 0.34, mat: goldMat, y: 0.18 },
+  ], { roughness: 0.40, metalness: 0.16, extra: { emissive: 0x6b450a, emissiveIntensity: 0.65 } });
 
   const halo = cache.makeGlowSprite('#ffc54c', 2.4, 0.35);
   halo.position.set(0, 0.85, 0.1);
@@ -190,13 +203,14 @@ function createCoffeeCup(_opts, cache) {
   const coffeeMat = cache.getStandardMaterial(0x4b2e1e, 0.4, 0.06);
   const steamMat = cache.getBasicMaterial(0xffe6b3, { transparent: true, opacity: 0.55, depthWrite: false });
 
-  cache.cube(group, 0.62, 0.52, 0.52, cupMat, 0, 0.26, 0);
-  cache.cube(group, 0.66, 0.07, 0.56, rimMat, 0, 0.54, 0);
-  cache.cube(group, 0.50, 0.04, 0.40, coffeeMat, 0, 0.565, 0, false, false);
-  // Gagang samping
-  cache.cube(group, 0.18, 0.07, 0.10, cupMat, 0.39, 0.40, 0);
-  cache.cube(group, 0.08, 0.26, 0.10, cupMat, 0.45, 0.30, 0);
-  cache.cube(group, 0.18, 0.07, 0.10, cupMat, 0.39, 0.19, 0);
+  cache.mergeColoredBoxes(group, [
+    { w: 0.62, h: 0.52, d: 0.52, mat: cupMat, y: 0.26 },
+    { w: 0.66, h: 0.07, d: 0.56, mat: rimMat, y: 0.54 },
+    { w: 0.50, h: 0.04, d: 0.40, mat: coffeeMat, y: 0.565 },
+    { w: 0.18, h: 0.07, d: 0.10, mat: cupMat, x: 0.39, y: 0.40 },
+    { w: 0.08, h: 0.26, d: 0.10, mat: cupMat, x: 0.45, y: 0.30 },
+    { w: 0.18, h: 0.07, d: 0.10, mat: cupMat, x: 0.39, y: 0.19 },
+  ], { roughness: 0.52, metalness: 0.05, extra: { emissive: 0x4f300c, emissiveIntensity: 0.55 } });
 
   const halo = cache.makeGlowSprite('#ffbe55', 1.5, 0.22);
   halo.position.set(0, 0.34, 0.1);
@@ -235,9 +249,11 @@ function createWoodSign(opts, cache) {
   const boardMat = cache.getStandardMaterial(0xc4925c, 0.85, 0.02);
   const grassMat = cache.getStandardMaterial(0x4e9e42, 0.9, 0.02);
 
-  cache.cube(group, 0.18, 1.55, 0.18, woodMat, 0, 0.775, 0);
-  cache.cube(group, 1.32, 0.44, 0.10, boardMat, 0.08, 1.28, 0.08);
-  cache.cube(group, 0.42, 0.18, 0.34, grassMat, -0.06, 0.09, 0.05);
+  cache.mergeColoredBoxes(group, [
+    { w: 0.18, h: 1.55, d: 0.18, mat: woodMat, y: 0.775 },
+    { w: 1.32, h: 0.44, d: 0.10, mat: boardMat, x: 0.08, y: 1.28, z: 0.08 },
+    { w: 0.42, h: 0.18, d: 0.34, mat: grassMat, x: -0.06, y: 0.09, z: 0.05 },
+  ], { roughness: 0.87, metalness: 0.02 });
 
   const canvas = document.createElement('canvas');
   canvas.width = 256;

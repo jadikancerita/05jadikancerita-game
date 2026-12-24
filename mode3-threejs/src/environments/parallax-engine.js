@@ -165,11 +165,13 @@ export function createParallaxEngine(sceneManager, assetCache) {
       tex.repeat.set(repeatX, 1);
       const geo = new THREE.PlaneGeometry(gw, gd);
       geo.userData.owned = true;
-      const mat = new THREE.MeshStandardMaterial({
-        map: tex,
-        roughness: gCfg.roughness ?? 0.85,
-        metalness: gCfg.metalness ?? 0.14,
-      });
+      const mat = quality?.id === 'low'
+        ? new THREE.MeshLambertMaterial({ map: tex })
+        : new THREE.MeshStandardMaterial({
+            map: tex,
+            roughness: gCfg.roughness ?? 0.85,
+            metalness: gCfg.metalness ?? 0.14,
+          });
       mat.userData.owned = true;
       const floor = new THREE.Mesh(geo, mat);
       floor.name = 'layer:ground';
