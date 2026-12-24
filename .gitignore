@@ -1,0 +1,4 @@
+runner.sh
+*.log
+.DS_Store
+__pycache__/

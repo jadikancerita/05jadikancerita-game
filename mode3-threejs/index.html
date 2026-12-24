@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Jadikan Cerita Studio — Three.js Modular POC</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --ui-bg: rgba(7, 18, 34, 0.72);
+    --ui-border: rgba(110, 232, 255, 0.45);
+    --ui-text: #dafaff;
+    --ui-accent: #5cf2ff;
+    --ui-warn: #ffd166;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; width: 100%; height: 100%; overflow: hidden;
+    background: #050b16; color: var(--ui-text);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  body { display: grid; place-items: center; }
+
+  #frame {
+    position: relative;
+    width: min(100vw, 56.25vh);
+    height: min(100vh, 177.7778vw);
+    aspect-ratio: 9 / 16;
+    overflow: hidden;
+    isolation: isolate;
+    background: #081326;
+    box-shadow: 0 0 44px rgba(0, 0, 0, 0.75);
+  }
+  #stage, #stage canvas {
+    position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  }
+  #stage canvas { touch-action: manipulation; }
+
+  #fade-curtain {
+    position: absolute; inset: 0; z-index: 4; pointer-events: none;
+    background: #060d1c; opacity: 0; transition: opacity 0.25s linear;
+  }
+
+  .vignette {
+    position: absolute; inset: 0; z-index: 3; pointer-events: none;
+    background:
+      radial-gradient(ellipse at 50% 48%, transparent 52%, rgba(2, 7, 17, 0.34) 100%),
+      linear-gradient(to bottom, rgba(3, 9, 19, 0.14), transparent 18%, transparent 80%, rgba(2, 7, 15, 0.44));
+  }
+
+  /* Safe zone overlay (9:16 TikTok/Shorts guideline, only visible in Debug mode) */
+  #safe-zone {
+    display: none; position: absolute; inset: 0; z-index: 6; pointer-events: none;
+  }
+  #safe-zone.show { display: block; }
+  #safe-zone .sz-box {
+    position: absolute;
+    top: 7.8%; bottom: 20.8%; left: 5.5%; right: 14.8%;
+    border: 1.5px dashed rgba(255, 209, 102, 0.85);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+  }
+  #safe-zone .sz-tag {
+    position: absolute; top: 4px; left: 6px;
+    font: 700 9px/1 ui-monospace, monospace; letter-spacing: 0.08em;
+    color: var(--ui-warn); text-shadow: 0 1px 3px #000;
+  }
+
+  /* Top status strip */
+  #hud-top {
+    position: absolute; z-index: 7; left: 3.5%; right: 3.5%; top: 2.2%;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+    pointer-events: none;
+  }
+  .badge {
+    padding: 5px 8px; border-radius: 6px;
+    background: var(--ui-bg); border: 1px solid var(--ui-border);
+    backdrop-filter: blur(4px);
+    font: 700 9px/1.35 ui-monospace, monospace; letter-spacing: 0.08em;
+    color: var(--ui-text); text-shadow: 0 1px 2px #0008;
+  }
+  .badge strong { color: var(--ui-accent); }
+  #debug-box { display: none; text-align: right; white-space: pre; }
+  #debug-box.show { display: block; }
+
+  /* Subtitle slot */
+  #subtitle-wrap {
+    position: absolute; z-index: 7; left: 5.5%; right: 14.8%; bottom: 23.5%;
+    display: flex; justify-content: center; pointer-events: none;
+  }
+  #subtitle {
+    display: none; max-width: 100%; padding: 6px 12px; border-radius: 8px;
+    background: rgba(5, 12, 24, 0.78); border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #fff; font-size: 13px; font-weight: 700; line-height: 1.3; text-align: center;
+    text-shadow: 0 1px 4px #000;
+  }
+  #subtitle.show { display: block; }
+
+  /* Bottom compact control bar */
+  #hud-controls {
+    position: absolute; z-index: 8; left: 3%; right: 3%; bottom: 2.2%;
+    display: flex; flex-direction: column; gap: 5px;
+    pointer-events: auto;
+  }
+  .ctrl-row {
+    display: flex; flex-wrap: wrap; gap: 4px; justify-content: center;
+  }
+  .ctrl-btn {
+    padding: 6px 8px; border-radius: 6px; cursor: pointer;
+    border: 1px solid var(--ui-border);
+    background: var(--ui-bg); color: var(--ui-text);
+    font: 700 9px/1 ui-monospace, monospace; letter-spacing: 0.06em;
+    backdrop-filter: blur(4px);
+    transition: transform 0.08s ease, background 0.15s ease;
+  }
+  .ctrl-btn:active { transform: scale(0.95); }
+  .ctrl-btn.active {
+    background: rgba(45, 200, 232, 0.28);
+    border-color: var(--ui-accent);
+    color: #fff;
+  }
+  .ctrl-btn.warn {
+    border-color: rgba(255, 209, 102, 0.65);
+    color: var(--ui-warn);
+  }
+  #hud-controls.collapsed .collapsible { display: none; }
+
+  #progress-bar {
+    height: 3px; width: 100%; border-radius: 99px;
+    background: rgba(255, 255, 255, 0.16); overflow: hidden;
+  }
+  #progress-fill { height: 100%; width: 0%; background: var(--ui-accent); }
+
+  #error-box {
+    display: none; position: absolute; z-index: 20; inset: 0; padding: 26px;
+    align-items: center; justify-content: center; text-align: center;
+    background: #07101d; color: #e8fbff; font-size: 13px; line-height: 1.55;
+  }
+  #error-box.show { display: flex; }
+
+  @media (min-aspect-ratio: 9/16) {
+    #frame {
+      border-left: 1px solid rgba(137, 239, 255, 0.16);
+      border-right: 1px solid rgba(137, 239, 255, 0.16);
+    }
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
+<!-- Untuk mode offline / lokal penuh, jalankan setup_vendor.sh lalu ubah baris di atas menjadi:
+     "three": "./vendor/three/three.module.min.js" -->
+</head>
+<body>
+<div id="frame">
+  <div id="stage"></div>
+  <div class="vignette"></div>
+  <div id="fade-curtain"></div>
+
+  <div id="safe-zone">
+    <div class="sz-box"><span class="sz-tag">SAFE ZONE 9:16</span></div>
+  </div>
+
+  <div id="hud-top">
+    <div id="status-box" class="badge">
+      <strong>JADIKAN CERITA</strong><br>
+      <span id="status-text">MEMUAT...</span>
+    </div>
+    <div id="debug-box" class="badge">FPS: --</div>
+  </div>
+
+  <div id="subtitle-wrap">
+    <div id="subtitle"></div>
+  </div>
+
+  <div id="hud-controls">
+    <div id="progress-bar" class="collapsible"><div id="progress-fill"></div></div>
+    <div class="ctrl-row collapsible">
+      <button id="btn-mode" class="ctrl-btn active" type="button">AUTO EP</button>
+      <button id="btn-bg-city" class="ctrl-btn" type="button">BG: CITY</button>
+      <button id="btn-bg-village" class="ctrl-btn" type="button">BG: VILLAGE</button>
+      <button id="btn-anim-idle" class="ctrl-btn" type="button">IDLE</button>
+      <button id="btn-anim-run" class="ctrl-btn" type="button">RUN</button>
+    </div>
+    <div class="ctrl-row">
+      <button id="btn-pause" class="ctrl-btn" type="button">II PAUSE</button>
+      <button id="btn-quality" class="ctrl-btn collapsible" type="button">QLT: BAL</button>
+      <button id="btn-debug" class="ctrl-btn collapsible" type="button">DBG: OFF</button>
+      <button id="btn-hud" class="ctrl-btn" type="button">UI ▼</button>
+    </div>
+  </div>
+
+  <div id="error-box"></div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
